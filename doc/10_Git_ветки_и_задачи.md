@@ -268,6 +268,16 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #134 | P1 | `test/e1-frame-60` | Integration: 60 кадров = 7 999 980 T |
 | #135 | P1 | `test/e1-golden-state` | Golden: дамп после 1000 инструкций |
 | #136 | P2 | `test/e1-fuzz-opcodes` | Fuzz: случайные опкоды |
+| #137 | P0 | `feature/e1-cpu-registers` | Регистры A/F/BC/DE/HL/SP/PC/IX/IY/AF' |
+| #138 | P0 | `feature/e1-io-ports` | Диспетчер I/O-портов, 5 классов |
+| #139 | P0 | `feature/e1-port-map` | Перечень портов, документирование |
+| #140 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт |
+| #141 | P1 | `test/e1-registers` | Unit: регистры, флаги |
+| #142 | P2	| `feature/e1-cpu-sysregs`	| Поля I, R, IFF1, IFF2, IM в Registers|
+| #143 | P2	| `feature/e1-cpu-di-ei` |	DI, EI, IM 0/1/2 (no-op)|
+| #144 | P2	| `feature/e1-cpu-ld-ir`| LD I,A, LD A,I, LD R,A, LD A,R|
+| #145 | P2	| `feature/e1-cpu-retn-reti` |	RETN, RETI|
+| #146 | P3	| `test/e1-cpu-sysregs`	| Unit: поля, флаги LD A,I/R|
 
 ### E2. Видео — `feature/e2-video-low-high`
 
