@@ -9,19 +9,23 @@
 | API_DRAWPLOT | пиксель |
 | API_DRAWLINE | линия Брезенхема |
 | API_DRAWTEXT | строка |
-| API_DRAWSPRITE | спрайт, аллокация слота |
+| API_DRAWSPRITE | спрайт, аллокация слота; возврат слота в `A` и блоке результата |
 | API_MOVESPRITE | перемещение слота |
 | API_MOVESPRITEREL | перемещение на дельту |
 | API_CLEARSPRITE | стереть слот |
 | API_CLEARALLSPRITES | стереть все |
+| API_CIRCLE | окружность (BASIC `CIRCLE`) |
+| API_CLS | очистка экрана (BASIC `CLS`) |
+| API_FILL | заливка / прямоугольник (BASIC `BORDER`, `RECT`) |
+| API_BLIT_WAIT | ожидание завершения блиттера (`BLIT_STATUS`, см. `12_Главный_цикл.md`) |
 
 ## 8.2. Спрайты и коллизии
 
 | Вектор | Назначение |
 |---|---|
 | API_COL_CHECK | проверить пару |
-| API_COL_SCAN | все пары по маске групп |
-| API_COL_FIRST | первая коллизия |
+| API_COL_SCAN | все пары по маске групп; `out_ptr` — буфер 240 Б (120 пар) в системной RAM, выделяет вызывающий |
+| API_COL_FIRST | первая коллизия; при отсутствии `B=C=0xFF` |
 
 ## 8.3. Шрифт
 
@@ -44,11 +48,12 @@
 | API_PAL_SET_ENTRY | запись цвета |
 | API_PAL_GET_ENTRY | чтение цвета |
 | API_PAL_LOAD | загрузка записей |
+| API_PAL | установка цвета для BASIC-обёрток (`INK`, `PAPER`, `BORDER`) |
 | API_PAL_COUNT | 16 low / 4 high |
 | API_PAL_ENTRY_COUNT | 4 low / 16 high |
 | API_CART_PAL_COUNT | 0..8 |
-| API_CART_PAL_GET | чтение цвета из картриджа |
-| API_CART_PAL_LOAD | загрузка окна в RAM |
+| API_CART_PAL_GET | чтение цвета из картриджа; `pal 0..count-1`, `entry 0..15` (low: 0..3) |
+| API_CART_PAL_LOAD | загрузка окна в RAM (`src`, `dst`; low: `src < 8`) |
 
 ## 8.5. Аудио
 
@@ -58,7 +63,7 @@
 | API_AUDIO_GET_MODE | текущий режим |
 | API_AUDIO_FRAME_SAMPLES | 735 |
 | API_AUDIO_GET_COUNTER | счётчик семплов |
-| API_AUDIO_SPEAKER_SET | период |
+| API_AUDIO_SPEAKER | период PC speaker (канон; `API_AUDIO_SPEAKER_SET` — устаревший псевдоним, ADR-029) |
 | API_AUDIO_COVOX_WRITE | блок ≤735 |
 | API_AUDIO_WAIT_VBLANK | ждать кадр |
 
@@ -100,6 +105,8 @@
 | API_VIB_EXPIRED | флаг |
 | API_VIB_GET_REMAIN | остаток |
 | API_VIB_GET_INTENSITY | мощность |
+
+Параметр `API_LED_SET` — блок из 6 Б: `color` u8, `bright` u8, `duration` u32 LE (мс).
 
 ## 8.9. Маппер
 
@@ -153,6 +160,7 @@
 | API_BOOT_CAUSE | 0=COLD, 1=WARM, 2=SOFT |
 | API_RESET | soft reset |
 | API_SLEEP | standby (сохраняет preserved RAM) |
+| API_USR_DISPATCH | диспетчер `RANDOMIZE USR 0x4F00`, буфер `0xDE80–0xDEFF` (см. 8.16) |
 
 Сериализация и десериализация состояния (`SS01`) — внутренние функции ПЗУ №1, не входят в API ПЗУ №2. См. `13_Меню_SAVE_LOAD.md`.
 
@@ -202,3 +210,82 @@
 | SAVE | открыть меню сохранения |
 | LOAD | открыть меню загрузки |
 | RESET | сброс |
+
+## 8.16. BASIC: токены и обёртки
+
+Токенизированный BASIC совместим с ZX Spectrum (Sinclair BASIC); решения — ADR-014, ADR-029, формат картриджа — `21_Формат_картриджа.md` (21.12).
+
+### Токены `0xA5–0xFF` (91 токен, 1 байт)
+
+| Код | Токен | Код | Токен | Код | Токен |
+|---:|---|---:|---|---:|---|
+| `0xA5` | `RND` | `0xA6` | `INKEY$` | `0xA7` | `PI` |
+| `0xA8` | `FN` | `0xA9` | `POINT` | `0xAA` | `SCREEN$` |
+| `0xAB` | `ATTR` | `0xAC` | `AT` | `0xAD` | `TAB` |
+| `0xAE` | `VAL$` | `0xAF` | `CODE` | `0xB0` | `VAL` |
+| `0xB1` | `LEN` | `0xB2` | `SIN` | `0xB3` | `COS` |
+| `0xB4` | `TAN` | `0xB5` | `ASN` | `0xB6` | `ACS` |
+| `0xB7` | `ATN` | `0xB8` | `LN` | `0xB9` | `EXP` |
+| `0xBA` | `INT` | `0xBB` | `SQR` | `0xBC` | `SGN` |
+| `0xBD` | `ABS` | `0xBE` | `PEEK` | `0xBF` | `IN` |
+| `0xC0` | `USR` | `0xC1` | `STR$` | `0xC2` | `CHR$` |
+| `0xC3` | `NOT` | `0xC4` | `BIN` | `0xC5` | `OR` |
+| `0xC6` | `AND` | `0xC7` | `<=` | `0xC8` | `>=` |
+| `0xC9` | `<>` | `0xCA` | `LINE` | `0xCB` | `THEN` |
+| `0xCC` | `TO` | `0xCD` | `STEP` | `0xCE` | `DEF FN` |
+| `0xCF` | `CAT` | `0xD0` | `FORMAT` | `0xD1` | `MOVE` |
+| `0xD2` | `ERASE` | `0xD3` | `OPEN #` | `0xD4` | `CLOSE #` |
+| `0xD5` | `MERGE` | `0xD6` | `VERIFY` | `0xD7` | `BEEP` |
+| `0xD8` | `CIRCLE` | `0xD9` | `INK` | `0xDA` | `PAPER` |
+| `0xDB` | `FLASH` | `0xDC` | `BRIGHT` | `0xDD` | `INVERSE` |
+| `0xDE` | `OVER` | `0xDF` | `OUT` | `0xE0` | `LPRINT` |
+| `0xE1` | `LLIST` | `0xE2` | `STOP` | `0xE3` | `READ` |
+| `0xE4` | `DATA` | `0xE5` | `RESTORE` | `0xE6` | `NEW` |
+| `0xE7` | `BORDER` | `0xE8` | `CONTINUE` | `0xE9` | `DIM` |
+| `0xEA` | `REM` | `0xEB` | `FOR` | `0xEC` | `GO TO` |
+| `0xED` | `GO SUB` | `0xEE` | `INPUT` | `0xEF` | `LOAD` |
+| `0xF0` | `LIST` | `0xF1` | `LET` | `0xF2` | `PAUSE` |
+| `0xF3` | `NEXT` | `0xF4` | `POKE` | `0xF5` | `PRINT` |
+| `0xF6` | `PLOT` | `0xF7` | `RUN` | `0xF8` | `SAVE` |
+| `0xF9` | `RANDOMIZE` | `0xFA` | `IF` | `0xFB` | `CLS` |
+| `0xFC` | `DRAW` | `0xFD` | `CLEAR` | `0xFE` | `RETURN` |
+| `0xFF` | `COPY` |  |  |  |  |
+
+- Токенизатор и интерпретатор используют одну таблицу ZX Spectrum; новые токены не вводятся.
+- Числа в строке: ASCII-текст числа, маркер `0x0E`, 5 байт ZX Spectrum (экспонента + 4 байта мантиссы).
+- Токенизация отключается в `REM` (до конца строки), в кавычках `"..."`, в `DATA` (до конца строки), в `DEF FN` — по правилам ZX Spectrum.
+- `LOAD`, `SAVE`, `LIST`, `LLIST`, `VERIFY`, `MERGE`, `NEW`, `RUN` с ленты и `LPRINT`/`OUT`/`COPY` для ZX-периферии — заглушки или не реализуются; `SAVE`/`LOAD` консоли выполняются через меню и `SVH2` (`13_Меню_SAVE_LOAD.md`).
+
+### Соответствие токенов и API
+
+| Токен BASIC | API / механизм | Примечание |
+|---|---|---|
+| `PLOT` | `API_DRAWPLOT` | пиксель |
+| `DRAW` | `API_DRAWLINE` | относительная линия |
+| `CIRCLE` | `API_CIRCLE` | окружность |
+| `BEEP` | `API_AUDIO_SPEAKER` | PC speaker |
+| `CLS` | `API_CLS` | очистка экрана |
+| `BORDER` | `API_PAL` + `API_FILL` | цвет фона |
+| `PAPER` | `API_PAL` | цвет фона текста |
+| `INK` | `API_PAL` | цвет текста |
+| `FLASH` | `API_DRAWTEXT` attrib bit0 | мигание |
+| `BRIGHT` | `API_DRAWTEXT` attrib bit1 | яркость |
+| `OVER` | `API_DRAWTEXT` attrib bit2 | наложение |
+| `INVERSE` | `API_DRAWTEXT` attrib bit3 | инверсия |
+| `PRINT` | `API_TEXT_OUT` / `API_DRAWTEXT` | вывод строки |
+
+### Обёртки консоли и `RANDOMIZE USR`
+
+Обёртки `GRAPH`, `PSET`, `LINE`, `SPRITE`, `SOUND`, `COVOX`, `KEY`, `PAD`, `PEEK`, `POKE`, `CALL` — расширения консоли, не токены ZX Spectrum. `PEEK`/`POKE` — штатные операции с памятью; `PSET` → `API_DRAWPLOT`, `LINE` → `API_DRAWLINE`, `SPRITE` → `API_DRAWSPRITE`, `SOUND` → `API_AUDIO_SPEAKER`, `COVOX` → `API_AUDIO_COVOX_WRITE`, `KEY`/`PAD` → `API_INPUT_*`, `CALL` → код 13 диспетчера USR. Остальные расширения вызываются через `RANDOMIZE USR 0x4F00`.
+
+Буфер параметров — `0xDE80–0xDEFF` (128 Б, системная RAM, ниже preserved RAM `0xDF00–0xDFFF`; ADR-029):
+
+| Смещение | Размер | Поле |
+|---|---:|---|
+| `0xDE80` | 1 | код функции |
+| `0xDE81–0xDE8E` | 14 | параметры little-endian |
+| `0xDE8F` | 1 | код ошибки (пишет ПЗУ №2) |
+| `0xDE90–0xDE9F` | 16 | результат |
+| `0xDEA0–0xDEFF` | 96 | резерв |
+
+Точка входа `0x4F00` в ПЗУ №2 — `JP API_USR_DISPATCH`. Диспетчер читает код из `0xDE80`, вызывает обработчик, пишет результат в `0xDE90–0xDE9F` и ошибку в `0xDE8F`; коды функций 1–25 и параметры — ADR-015.
