@@ -79,7 +79,8 @@ QT_QPA_PLATFORM=offscreen ./build/Desktop_Debug/app/FancyConsole   # headless-п
 
 ## CI, версия и релиз
 
-- Workflows (`.github/workflows/`): `ci-linux.yml`, `ci-android.yml`, `release.yml`; метки — `.github/labels.yml` (workflow синхронизации меток удалён по ADR-027). CI Linux и Android не создают ложных тестов: `ctest` выполняется только при наличии `tests/`; Android устанавливает SDK 34/NDK r26b и собирает `arm64-v8a` с `android-28`/target 34.
+- Workflows (`.github/workflows/`): `ci-linux.yml`, `ci-android.yml`, `release.yml`. CI Linux и Android не создают ложных тестов: `ctest` выполняется только при наличии `tests/`; Android устанавливает SDK 34/NDK r26b и собирает `arm64-v8a` с `android-28`/target 34.
+- Метки — `.github/labels.yml`; workflow синхронизации меток удалён по ADR-027.
 - Версия (`CMakeLists.txt`): последний git-тег (`git describe --tags --abbrev=0`, ведущий `v` отбрасывается), иначе fallback на `version.txt`. **Тегов в репозитории сейчас нет**, поэтому используется `version.txt` (в текущей структуре — `0.0.1`), `git describe` при конфигурации падает (это ожидаемо, ERROR_QUIET).
 - Релиз — **только** `tools/ci/set_tag.sh <версия>`: пишет `version.txt`, коммитит, создаёт **подписанный** аннотированный тег (`git tag -s -a`) и пушит теги (`git push --tags`; сам коммит в ветку не пушится). Агенту запускать нельзя. В обычных задачах версию не трогать.
 - `release.yml` собирает `FancyConsole` и публикует `build/app/FancyConsole` (не `build/console`), а также Android APK при настроенном SDK/NDK; создаёт GitHub Release для тегов `v*`.
