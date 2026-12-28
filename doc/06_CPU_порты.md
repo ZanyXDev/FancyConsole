@@ -154,12 +154,12 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 |---|---:|---|---|
 | `KEMPSTON` | `0x1F` | Status | `STATE_LO & 0x1F` (Kempston: Right/Left/Down/Up/Fire=A, биты 5–7=0) — ADR-024 |
 | `INPUT_STATE_LO` | `0x30` | Status | STATE, младший байт (биты 0–3 Left независимы; 4–7 Right last-pressed-wins; раскладка ADR-024) |
-| `INPUT_STATE_HI` | `0x31` | Status | STATE, старший байт |
+| `INPUT_STATE_HI` | `0x31` | Status | STATE, старший байт: bit0 START, bit1 SELECT, bit2 SAVE, bit3 LOAD, bits 4–7 = 0 (ADR-024; уточнить в `02_Описание_консоли.md`) |
 | `INPUT_PRESS_LO` | `0x32` | Status | PRESS_MASK, младший байт |
 | `INPUT_PRESS_HI` | `0x33` | Status | PRESS_MASK, старший байт |
 | `INPUT_UP_LO` | `0x34` | Status | UP_MASK, младший байт |
 | `INPUT_UP_HI` | `0x35` | Status | UP_MASK, старший байт |
-| `INPUT_EVENT` | `0x36` | Status | вытолкнуть младший байт события из FIFO (`0xFF` — пусто; полное 16-бит событие — `API_INPUT_EVENT`, ADR-024) |
+| `INPUT_EVENT` | `0x36` | Status | вытолкнуть младший байт события из FIFO (`0xFF` — пусто; валидные события: тип 0–3, номер 0–10 → младший байт 0x00–0x3A, `0xFF` не пересекается; полное 16-бит событие — `API_INPUT_EVENT`, ADR-024) |
 | `INPUT_CTRL` | `0x37` | Command | bit0 clear FIFO, bit1 clear overflow |
 | `INPUT_STATUS` | `0x38` | Status | bit0 overflow, bit1 fifo not empty |
 | `INPUT_FRAME_LO` | `0x39` | Status | номер опроса, младший байт |
@@ -211,10 +211,10 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 
 | Порт | Адрес | Класс | Назначение |
 |---|---:|---|---|
-| `SYS_CTRL` | `0x70` | Command | bit0 soft reset (`BOOT_CAUSE=SOFT`, LED/вибро/`AUDIO_MODE` off), bit1 standby (сохранить preserved RAM), bit2 wake (`BOOT_CAUSE=WARM`) — ADR-025 |
+| `SYS_CTRL` | `0x70` | Command | bit0 soft reset (`BOOT_CAUSE=SOFT`, LED/вибро/`AUDIO_MODE` off), bit1 standby (сохранить preserved RAM), bit2 wake (`BOOT_CAUSE=WARM`) — ADR-025; приоритет при одновременной записи: bit0 > bit2 > bit1 |
 | `SYS_STATUS` | `0x71` | Status | bit0 cartridge present, bit1 sram present, bit2 rtc present |
 | `BOOT_CAUSE` | `0x72` | Status | 0=COLD, 1=WARM, 2=SOFT (ADR-025) |
-| `MEM_CTRL` | `0x73` | Command | bit0 clear RAM+VRAM+системной RAM (включая preserved RAM) |
+| `MEM_CTRL` | `0x73` | Command | bit0 clear RAM+VRAM+системной RAM (включая preserved RAM); доступен только в мониторе/отладке (`BOOT_CAUSE` != RUN) |
 | `MEM_STATUS` | `0x74` | Status | bit0 clear busy, bit1 clear done |
 | `PRNG_LO` | `0x75` | Status | PRNG, младший байт |
 | `PRNG_HI` | `0x76` | Status | PRNG, старший байт |

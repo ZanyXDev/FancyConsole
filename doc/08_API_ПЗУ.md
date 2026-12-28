@@ -9,7 +9,8 @@
 | API_DRAWPLOT | пиксель |
 | API_DRAWLINE | линия Брезенхема |
 | API_DRAWTEXT | строка |
-| API_DRAWSPRITE | спрайт, аллокация слота; возврат слота в `A` и блоке результата |
+| API_DRAWSPRITE | спрайт, аллокация слота; слот в `A`; при ошибке `A` = код ошибки, `B` = 0xFF |
+Слот возвращается в `A` (0..15) при `A != error`. При `SLOT_FULL` — `A = 8`, `B = 0xFF`. Параметры — через блок в RAM (`HL`), как у остальных `API_DRAW*`.
 | API_MOVESPRITE | перемещение слота |
 | API_MOVESPRITEREL | перемещение на дельту |
 | API_CLEARSPRITE | стереть слот |
@@ -24,8 +25,8 @@
 | Вектор | Назначение |
 |---|---|
 | API_COL_CHECK | проверить пару |
-| API_COL_SCAN | все пары по маске групп; `out_ptr` — буфер 240 Б (120 пар) в системной RAM, выделяет вызывающий |
-| API_COL_FIRST | первая коллизия; при отсутствии `B=C=0xFF` |
+| API_COL_SCAN | все пары по маске групп; `out_ptr` — буфер 240 Б (120 пар) в системной RAM, выделяет вызывающий; буфер не должен пересекаться с preserved RAM (`0xDF00–0xDFFF`), USR-буфером (`0xDE80–0xDEFF`), спрайтами (`0xD800–0xD97F`) |
+| API_COL_FIRST | первая коллизия; при отсутствии `A=OK`, `B=C=0xFF` |
 
 ## 8.3. Шрифт
 
@@ -106,7 +107,7 @@
 | API_VIB_GET_REMAIN | остаток |
 | API_VIB_GET_INTENSITY | мощность |
 
-Параметр `API_LED_SET` — блок из 6 Б: `color` u8, `bright` u8, `duration` u32 LE (мс).
+`API_LED_SET` — обёртка над портами `LED_COLOR`, `LED_BRIGHT`, `LED_DUR_LO/HI`, `LED_CTRL`. Параметр — блок 6 Б: `color` u8, `bright` u8, `duration` u32 LE (мс). Альтернативный путь: прямая запись в порты (для отладки/монитора). Оба пути эквивалентны; при одновременном использовании приоритет у последней записи.
 
 ## 8.9. Маппер
 
@@ -154,14 +155,18 @@
 
 | Вектор | Назначение |
 |---|---|
-| API_MENU_SAVE | открыть меню сохранения (монитор/отладка) |
-| API_MENU_LOAD | открыть меню загрузки (монитор/отладка) |
+| API_MENU_SAVE | открыть меню сохранения (только монитор/отладка; BASIC-программы используют Service SAVE) |
+| API_MENU_LOAD | открыть меню загрузки (только монитор/отладка; BASIC-программы используют Service LOAD) |
 | API_MENU_BUSY | 1, если меню открыто |
 | API_BOOT_CAUSE | 0=COLD, 1=WARM, 2=SOFT |
 | API_RESET | soft reset |
 | API_SLEEP | standby (сохраняет preserved RAM) |
 | API_USR_DISPATCH | диспетчер `RANDOMIZE USR 0x4F00`, буфер `0xDE80–0xDEFF` (см. 8.16) |
 
+| API_SERIALIZE | сериализация `SS01` в буфер (ПЗУ №1, обёртка); параметры: dst_ptr u16, size_out u16 |
+| API_DESERIALIZE | десериализация `SS01` из буфера (ПЗУ №1, обёртка); параметры: src_ptr u16, size u16 |
+
+`API_SERIALIZE`/`API_DESERIALIZE` — обёртки ПЗУ №2 над внутренними функциями ПЗУ №1 (`VEC_SERIALIZE`/`VEC_DESERIALIZE`). Меню (ПЗУ №2) вызывает их для save/load. BASIC-программы могут использовать для собственных нужд (например, сохранить состояние в `MEMR`-подобный буфер).
 Сериализация и десериализация состояния (`SS01`) — внутренние функции ПЗУ №1, не входят в API ПЗУ №2. См. `13_Меню_SAVE_LOAD.md`.
 
 ## 8.14. Ошибки
@@ -254,7 +259,7 @@
 - Токенизатор и интерпретатор используют одну таблицу ZX Spectrum; новые токены не вводятся.
 - Числа в строке: ASCII-текст числа, маркер `0x0E`, 5 байт ZX Spectrum (экспонента + 4 байта мантиссы).
 - Токенизация отключается в `REM` (до конца строки), в кавычках `"..."`, в `DATA` (до конца строки), в `DEF FN` — по правилам ZX Spectrum.
-- `LOAD`, `SAVE`, `LIST`, `LLIST`, `VERIFY`, `MERGE`, `NEW`, `RUN` с ленты и `LPRINT`/`OUT`/`COPY` для ZX-периферии — заглушки или не реализуются; `SAVE`/`LOAD` консоли выполняются через меню и `SVH2` (`13_Меню_SAVE_LOAD.md`).
+- `LOAD`, `SAVE`, `LIST`, `LLIST`, `VERIFY`, `MERGE`, `NEW`, `RUN` с ленты и `LPRINT`/`OUT`/`COPY` для ZX-периферии — заглушки (no-op с кодом ошибки `BAD_PARAM`) или не реализуются. `SAVE`/`LOAD` консоли выполняются через меню (`13_Меню_SAVE_LOAD.md`) и `SVH2`; токены `SAVE`/`LOAD` в BASIC-программе не открывают меню автоматически — для этого используется Service-кнопка SAVE/LOAD или `RANDOMIZE USR 0x4F00` с кодами 22–25 (`SAVE_WRITE`, `SAVE_READ`, `SAVE_DELETE`, `SAVE_GET_INFO`).
 
 ### Соответствие токенов и API
 
@@ -276,7 +281,18 @@
 
 ### Обёртки консоли и `RANDOMIZE USR`
 
-Обёртки `GRAPH`, `PSET`, `LINE`, `SPRITE`, `SOUND`, `COVOX`, `KEY`, `PAD`, `PEEK`, `POKE`, `CALL` — расширения консоли, не токены ZX Spectrum. `PEEK`/`POKE` — штатные операции с памятью; `PSET` → `API_DRAWPLOT`, `LINE` → `API_DRAWLINE`, `SPRITE` → `API_DRAWSPRITE`, `SOUND` → `API_AUDIO_SPEAKER`, `COVOX` → `API_AUDIO_COVOX_WRITE`, `KEY`/`PAD` → `API_INPUT_*`, `CALL` → код 13 диспетчера USR. Остальные расширения вызываются через `RANDOMIZE USR 0x4F00`.
+`PEEK` (`0xBE`) и `POKE` (`0xF4`) — штатные ZX Spectrum токены; работают с памятью, не с портами. Расширения консоли (не токены ZX Spectrum): `GRAPH`, `PSET`, `LINE`, `SPRITE`, `SOUND`, `COVOX`, `KEY`, `PAD`, `CALL` — вызываются через `RANDOMIZE USR 0x4F00` (коды функций 1–25, ADR-015).
+Расширения консоли — не токены ZX Spectrum; вызываются через `RANDOMIZE USR 0x4F00` (коды функций 1–25, ADR-015):
+- `PSET` → `API_DRAWPLOT`
+- `LINE` → `API_DRAWLINE`
+- `SPRITE` → `API_DRAWSPRITE` (код 1 диспетчера)
+- `SOUND` → `API_AUDIO_SPEAKER`
+- `COVOX` → `API_AUDIO_COVOX_WRITE` (код 6)
+- `KEY`/`PAD` → `API_INPUT_*` (коды 7, 8)
+- `CALL` → код 13 диспетчера USR
+- `GRAPH`, `RECT`, `PAGE`, `PAL_SELECT`, `PAL_SET`, `LED`, `VIB`, `RTC_GET`, `RNG_*`, `SAVE_*`, `COL_*` → коды 9–25
+
+ZX Spectrum токены `PLOT`, `DRAW`, `CIRCLE`, `BEEP`, `CLS`, `BORDER`, `PAPER`, `INK`, `FLASH`, `BRIGHT`, `OVER`, `INVERSE` — нативные, вызывают API ПЗУ №2 напрямую.
 
 Буфер параметров — `0xDE80–0xDEFF` (128 Б, системная RAM, ниже preserved RAM `0xDF00–0xDFFF`; ADR-029):
 

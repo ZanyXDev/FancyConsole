@@ -162,7 +162,8 @@ flowchart TB
         C["0x8000–0x9FFF<br/>Окно ROM картриджа 8 КБ<br/>банки 0–15, R"]
         D["0xA000–0xBFFF<br/>Окно RAM консоли 8 КБ<br/>банки 0–15, R/W"]
         E["0xC000–0xCFFF<br/>Окно SRAM картриджа 4 КБ<br/>банки 0–3, R/W"]
-        F["0xD000–0xDFFF<br/>Системная RAM 4 КБ<br/>стек, BASIC, таблицы"]
+        F["0xD000–0xDEFF<br/>Системная RAM 3.75 КБ<br/>0xD800–0xD97F спрайты<br/>0xDE80–0xDEFF USR-буфер"]
+        P["0xDF00–0xDFFF<br/>Preserved RAM 256 Б"]
         G["0xE000–0xFFFF<br/>Второе окно RAM/ROM 8 КБ<br/>по выбору MAPPER_WIN2"]
     end
 
@@ -214,10 +215,12 @@ flowchart TB
         end
 
         subgraph INPUT["Ввод 0x30–0x3A"]
+            I0[KEMPSTON 0x1F]
             I1[INPUT_STATE 0x30–0x31]
             I2[INPUT_PRESS 0x32–0x33]
-            I3[INPUT_UP 0x34–0x35]
+            I3[INPUT_UP 0x34–0x35]            
             I4[INPUT_EVENT 0x36]
+            I4b[INPUT_CTRL 0x37]
             I5[INPUT_STATUS 0x38]
         end
 
@@ -251,6 +254,7 @@ flowchart TB
             S4[MEM_CTRL 0x73]
             S5[PRNG 0x75–0x79]
             S6[DEBUG_PORT 0x7F]
+            S7[PRESERVED_MAGIC 0x7A]
         end
     end
 ```
@@ -340,8 +344,11 @@ sequenceDiagram
 
     VBL-->>INP: vblank
     INP->>INP: опрос матрицы 4×4
-    INP->>INP: взаимоисключение Left/Right
+    INP->>INP: Left — независимые биты (Kempston)
+    INP->>INP: Right — last-pressed-wins
+    INP->>INP: Service — независимы
     INP->>INP: STATE, PRESS_MASK, UP_MASK
+    INP->>INP: KEMPSTON = STATE_LO & 0x1F
     INP->>FIFO: события KEY_PRESS/KEY_PRESSED/KEY_UP
 
     CPU->>INP: INPUT_STATE
@@ -387,17 +394,17 @@ stateDiagram-v2
     POWER_ON --> RESET_HARD: аппаратный reset
     POWER_ON --> RESET_SOFT: SYS_CTRL.reset
 
-    RESET_COLD --> INIT_MEM: очистка RAM/VRAM
-    INIT_MEM --> INIT_PERIPH: инициализация портов
-    INIT_PERIPH --> BOOT_LOADER: PC = 0x0000
+    RESET_COLD --> INIT_MEM: очистка RAM/VRAM/системной RAM/preserved RAM
+    INIT_MEM --> INIT_PERIPH: инициализация портов, HT=0, LED/вибро/AUDIO_MODE off
+    INIT_PERIPH --> BOOT_LOADER: PC = 0x0000, BOOT_CAUSE=COLD
 
     RESET_HARD --> INIT_PERIPH
-    RESET_SOFT --> BOOT_LOADER
+    RESET_SOFT --> BOOT_LOADER: PC = 0x0000, память не очищается, LED/вибро/AUDIO_MODE off, BOOT_CAUSE=SOFT
 
     BOOT_LOADER --> RUN
-    RUN --> RESET_SOFT: SYS_CTRL.reset
-    RUN --> SLEEP: SYS_CTRL.sleep
-    SLEEP --> RESET_HARD: wake
+    RUN --> RESET_SOFT: SYS_CTRL bit0
+    RUN --> SLEEP: SYS_CTRL bit1 (сохранить preserved RAM)
+    SLEEP --> RESET_HARD: SYS_CTRL bit2 (wake, BOOT_CAUSE=WARM)
 ```
 
 ## 12. Прерывания и polling
@@ -457,7 +464,8 @@ flowchart TB
         M2[ПЗУ №2]
         M3[RAM 128 КБ]
         M4[SRAM 16 КБ]
-        M5[Системная RAM 4 КБ]
+        M5[Системная RAM 4 КБ]                
+        M6[Preserved RAM 256 Б]
     end
 
     subgraph MAP["Мапперы"]
@@ -533,10 +541,11 @@ sequenceDiagram
     loop до T = 133 333
         SCHED->>CPU: stepUntil(next_event)
         CPU-->>SCHED: executed T
-        SCHED->>HT: HT_TICK (каждые 8 000 T)
+        SCHED->>HT: processHtAccumulator() (HT_TICK каждые 8 000 T)
         SCHED->>VDC: BLIT_DONE (если готов)
     end
     SCHED->>VDC: VBLANK
+    SCHED->>SCHED: FRAME_COUNTER++ (один раз)
     VDC->>INP: опрос матрицы
     VDC->>AUD: +735 семплов
     VDC->>VDC: применить PAGE/PAL/FONT/AUDIO_MODE
