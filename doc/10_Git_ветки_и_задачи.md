@@ -273,6 +273,11 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #139 | P0 | `feature/e1-port-map` | Перечень портов, документирование |
 | #140 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт |
 | #141 | P1 | `test/e1-registers` | Unit: регистры, флаги |
+| #142 | P2	| `feature/e1-cpu-sysregs`	| Поля I, R, IFF1, IFF2, IM в Registers|
+| #143 | P2	| `feature/e1-cpu-di-ei` |	DI, EI, IM 0/1/2 (no-op)|
+| #144 | P2	| `feature/e1-cpu-ld-ir`| LD I,A, LD A,I, LD R,A, LD A,R|
+| #145 | P2	| `feature/e1-cpu-retn-reti` |	RETN, RETI|
+| #146 | P3	| `test/e1-cpu-sysregs`	| Unit: поля, флаги LD A,I/R|
 
 ### E2. Видео — `feature/e2-video-low-high`
 
