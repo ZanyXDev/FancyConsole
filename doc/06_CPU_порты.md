@@ -43,10 +43,10 @@
 
 | Регистр | Назначение |
 |---|---|
-| `I`	| регистр прерываний	поле в Registers, LD I,A / LD A,I |
-| `R`	| регистр обновления памяти, счётчик fetch	поле, инкремент на fetch8 |
-| `IFF1, IFF2`	| разрешение прерываний	поля, DI/EI/RETN |
-| `IM`	| режим прерываний	поле, IM 0/1/2 |
+| `I` | регистр вектора прерываний | поле `uint8_t i`, `LD I,A` / `LD A,I` |
+| `R` | регистр обновления памяти | поле `uint8_t r`; инкремент младших 7 бит только на M1-fetch, бит 7 сохраняется; `LD A,R` ставит `PV=IFF2` (ADR-023) |
+| `IFF1, IFF2` | разрешение прерываний | поля; `DI` → 0/0, `EI` → 1/1, `RETN` → `IFF1=IFF2`, `RETI` не меняет IFF (ADR-023) |
+| `IM` | режим прерываний | поле `im`; `IM 0/1/2` → 0/1/2 (ADR-023) |
 
 ### 2.4. Флаги (`F`)
 
@@ -72,7 +72,8 @@
 | `0x8000–0x9FFF` | Окно ROM картриджа, 8 КБ, банки 0–15 | R |
 | `0xA000–0xBFFF` | Окно RAM консоли, 8 КБ, банки 0–15 | R/W |
 | `0xC000–0xCFFF` | Окно SRAM картриджа, 4 КБ, банки 0–3 | R/W |
-| `0xD000–0xDFFF` | Системная RAM 4 КБ: стек, BASIC, таблицы | R/W |
+| `0xD000–0xDEFF` | Системная RAM (стек, BASIC, таблицы; `0xDE80–0xDEFF` — буфер USR, `0xD800–0xD97F` — спрайтовые слоты) | R/W |
+| `0xDF00–0xDFFF` | Preserved RAM 256 Б (зарезервировано, см. ADR-025) | R/W |
 | `0xE000–0xFFFF` | Второе окно RAM/ROM, 8 КБ, по выбору | R/W |
 
 VRAM 64 КБ — отдельная шина, в адресное пространство не отображается.
@@ -95,7 +96,9 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 | Latched | — | с защёлкой 16/32-бит |
 | Command | запись 1 запускает | — |
 
-### 4.2. Перечень портов
+#> Карта памяти и preserved RAM — по ADR-025; ввод и `KEMPSTON` — по ADR-024; служебные регистры — по ADR-023.
+
+## 4.2. Перечень портов
 
 #### Видео
 
@@ -149,13 +152,14 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 
 | Порт | Адрес | Класс | Назначение |
 |---|---:|---|---|
-| `INPUT_STATE_LO` | `0x30` | Status | STATE, младший байт |
+| `KEMPSTON` | `0x1F` | Status | `STATE_LO & 0x1F` (Kempston: Right/Left/Down/Up/Fire=A, биты 5–7=0) — ADR-024 |
+| `INPUT_STATE_LO` | `0x30` | Status | STATE, младший байт (биты 0–3 Left независимы; 4–7 Right last-pressed-wins; раскладка ADR-024) |
 | `INPUT_STATE_HI` | `0x31` | Status | STATE, старший байт |
 | `INPUT_PRESS_LO` | `0x32` | Status | PRESS_MASK, младший байт |
 | `INPUT_PRESS_HI` | `0x33` | Status | PRESS_MASK, старший байт |
 | `INPUT_UP_LO` | `0x34` | Status | UP_MASK, младший байт |
 | `INPUT_UP_HI` | `0x35` | Status | UP_MASK, старший байт |
-| `INPUT_EVENT` | `0x36` | Status | вытолкнуть событие из FIFO (`0xFFFF` — пусто) |
+| `INPUT_EVENT` | `0x36` | Status | вытолкнуть младший байт события из FIFO (`0xFF` — пусто; полное 16-бит событие — `API_INPUT_EVENT`, ADR-024) |
 | `INPUT_CTRL` | `0x37` | Command | bit0 clear FIFO, bit1 clear overflow |
 | `INPUT_STATUS` | `0x38` | Status | bit0 overflow, bit1 fifo not empty |
 | `INPUT_FRAME_LO` | `0x39` | Status | номер опроса, младший байт |
@@ -207,17 +211,17 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 
 | Порт | Адрес | Класс | Назначение |
 |---|---:|---|---|
-| `SYS_CTRL` | `0x70` | Command | bit0 reset, bit1 sleep, bit2 wake |
+| `SYS_CTRL` | `0x70` | Command | bit0 soft reset (`BOOT_CAUSE=SOFT`, LED/вибро/`AUDIO_MODE` off), bit1 standby (сохранить preserved RAM), bit2 wake (`BOOT_CAUSE=WARM`) — ADR-025 |
 | `SYS_STATUS` | `0x71` | Status | bit0 cartridge present, bit1 sram present, bit2 rtc present |
-| `BOOT_CAUSE` | `0x72` | Status | 0=COLD, 1=WARM, 2=SOFT |
-| `MEM_CTRL` | `0x73` | Command | bit0 clear RAM+VRAM+системной RAM |
+| `BOOT_CAUSE` | `0x72` | Status | 0=COLD, 1=WARM, 2=SOFT (ADR-025) |
+| `MEM_CTRL` | `0x73` | Command | bit0 clear RAM+VRAM+системной RAM (включая preserved RAM) |
 | `MEM_STATUS` | `0x74` | Status | bit0 clear busy, bit1 clear done |
 | `PRNG_LO` | `0x75` | Status | PRNG, младший байт |
 | `PRNG_HI` | `0x76` | Status | PRNG, старший байт |
 | `PRNG_SEED_LO` | `0x77` | Immediate | seed, младший байт |
 | `PRNG_SEED_HI` | `0x78` | Immediate | seed, старший байт |
 | `PRNG_CTRL` | `0x79` | Command | bit0 reseed из энтропии |
-| `PRESERVED_MAGIC` | `0x7A` | Status | 4-битный magic preserved RAM |
+| `PRESERVED_MAGIC` | `0x7A` | Status | младший полубайт = `0xA`, если preserved RAM `0xDF00–0xDFFF` валидна (magic `PRV1` + CRC32), иначе не `0xA` (ADR-025) |
 | `DEBUG_PORT` | `0x7F` | Strobed | отладочный вывод (эмулятор) |
 
 ### 4.3. Несуществующие порты
@@ -254,31 +258,32 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 
 ## 6. Сброс
 
-### 6.1. Power-on reset
+### 6.1. Power-on reset (cold boot, ADR-025)
 
 - `PC = 0x0000`, старт из ПЗУ №1.
 - Регистры = 0, флаги = 0.
 - `BOOT_CAUSE = COLD`.
-- Очистка RAM, VRAM, системной RAM.
-- HT = 0, LED/вибро off.
-- Проверка RTC, картриджа.
+- Очистка RAM 128 КБ, VRAM 64 КБ, системной RAM 4 КБ (включая preserved RAM `0xDF00–0xDFFF`).
+- HT = 0, `ht_accum = 0`, LED/вибро off, `AUDIO_MODE = off`, счётчик семплов = 0.
+- Проверка RTC, картриджа; экранный тест 40 кадров + splash 96 кадров (ADR-026).
 
 ### 6.2. Hardware reset
 
-- `PC = 0x0000`.
-- Регистры сброшены.
+- `PC = 0x0000`, регистры сброшены.
 - `BOOT_CAUSE = COLD` (или `SOFT` — по источнику).
 - Память не очищается, если `MEM_CLEAR` не запрошен.
+- Экранный тест/splash и LED-коды — по ADR-025/026.
 
-### 6.3. Soft reset (`SYS_CTRL` bit0)
+### 6.3. Soft reset (`SYS_CTRL` bit0, ADR-025)
 
 - `PC = 0x0000`, регистры = 0.
 - `BOOT_CAUSE = SOFT`.
-- Память не очищается.
-- HT не сбрасывается.
+- Память не очищается (включая preserved RAM `0xDF00–0xDFFF`).
+- HT не сбрасывается; `frame_counter`/`ht_accum` продолжают идти.
 - Видеорежим, палитра, шрифт сохраняются.
-- LED/вибро не трогаются.
-- Экранный тест и splash не выполняются.
+- LED/вибро немедленно off, down-counter'ы сброшены; `AUDIO_MODE = off`, счётчик семплов сохраняется.
+- Экранный тест и splash не выполняются; меню закрывается; 1 зелёная вспышка LED 100 мс.
+- Warm boot (из standby) восстанавливает preserved RAM и down-counter'ы; см. `11_Загрузка_и_инициализация.md`.
 
 ## 7. Тайминг
 
@@ -321,11 +326,13 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 | Флаги | Z, C, N, H, P/V, S |
 | Карта памяти | 64 КБ, банки 8 КБ |
 | I/O | 16-бит адрес, 8-бит данные |
-| Портов | ~80 (видео, блиттер, аудио, ввод, RTC, LED/вибро, мапперы, система) |
+| Портов | ~84 (видео, блиттер, аудио, ввод + `KEMPSTON 0x1F`, RTC, LED/вибро, мапперы, система) |
 | Прерывания | не требуются |
 | Сброс | COLD / WARM / SOFT |
 | Тайминг | Z80-совместимый, фиксированный |
 | Детерминизм | обязателен |
+
+> Обновлено в соответствии с ADR-023 (регистры), ADR-024 (ввод), ADR-025 (boot/reset/preserved RAM).
 
 ## 10. Дополнения к другим документам
 
