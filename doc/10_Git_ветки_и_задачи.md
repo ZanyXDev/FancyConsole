@@ -30,7 +30,6 @@ f0 f1 f2 f3 f4
 | Release | `release/x.y` | `main` | `main` + тег | до релиза |
 
 ### Именование
-
 ```
 feature/e1-cpu-core
 feature/e2-video-low-high
@@ -113,7 +112,7 @@ milestone: v0.2.0
 `feature/e1-cpu-core`
 ```
 
-### Задача
+## Задача
 
 ```markdown
 ---
@@ -165,9 +164,10 @@ CRC32 заголовка считается с обнулённым полем 0
 
 ## Ветка
 `fix/e7-svh2-crc-header`
+
 ```
 
-### Тест
+## Тест
 
 ```markdown
 ---
@@ -198,12 +198,11 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | Риск | `risk` |
 | Блокер | `blocker` |
 
-### Уточнение значений специфических меток
-
-- `spike` — короткая исследовательская задача с жёстким лимитом времени (time-boxed), цель — не продакшн-код, а ответ на технический вопрос, проверка подхода или прототип (PoC).
-- `adr` — Architecture Decision Record: документ (обычно в `doc/adr/`), фиксирующий архитектурное решение, контекст, альтернативы и последствия.
-- `ht` — Hardware Timer (аппаратный таймер/делитель частоты). В контексте модулей `rtc`, `led`, `vibro` — именно таймер.
-- `memr` — в связке с `monitor`, `basic`, `memory` — Memory Reader (просмотрщик/дампер памяти в отладчике) или Memory Register (регистры управления памятью).
+###  Уточнение значений специфических меток
+	- `spike` — термин из Agile/Scrum: короткая исследовательская задача с жёстким лимитом времени (time-boxed), цель которой — не готовый продакшн-код, а ответ на технический вопрос, проверка работоспособности подхода или прототип (PoC).
+	- `adr` — Architecture Decision Record: документ (обычно в папке docs/adr/), в котором фиксируется важное архитектурное решение, его контекст, рассмотренные альтернативы и последствия.
+	- `ht` — в контексте аппаратных модулей (rtc, led, vibro)  означает Hardware Timer (аппаратный таймер/делитель частоты). Если у вас в проекте это сокращение означает что-то другое (например, HyperThreading или Host Transport), просто поправьте строку description в YAML-файле.
+	- `memr` — в связке с monitor, basic и memory обозначает Memory Reader (просмотрщик/дампер памяти в отладчике) или Memory Register (регистры управления памятью).
 
 ### Milestones
 
@@ -220,6 +219,7 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | `v0.9.0` | E8 | `v0.9.0` |
 | `v0.10.0` | E9 | `v0.10.0` |
 | `v1.0.0` | E10 | `v1.0.0` |
+
 
 ## 10.3. Задачи по этапам
 
@@ -395,10 +395,10 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #246 | P0 | `feature/e7-memr-read` | MEMR_READ |
 | #247 | P0 | `feature/e7-memr-api` | MEMR_* |
 | #248 | P0 | `feature/e7-sram-window` | SRAM 16 КБ |
-| #249 | P0 | `feature/e7-svh2` | Формат SVH2 (ADR-020) |
+| #249 | P0 | `feature/e7-svh2` | Формат SVH2 |
 | #250 | P0 | `feature/e7-save-4slots` | 4 слота × 3584 Б |
 | #251 | P0 | `feature/e7-save-offsets` | Смещения `2048 + n × 3584` |
-| #252 | P0 | `feature/e7-save-api` | SAVE_* (`SAVE_COUNT=4`, `SAVE_RECORD_SIZE=3584`) |
+| #252 | P0 | `feature/e7-save-api` | SAVE_* |
 | #253 | P0 | `feature/e7-save-date` | Дата из RTC |
 | #254 | P0 | `feature/e7-save-file` | .sav 16 КБ |
 | #255 | P0 | `feature/e7-save-reject-v1` | Отказ от SVH1 |
@@ -413,7 +413,17 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #264 | P1 | `test/e7-save-roundtrip` | Unit: roundtrip 3584 Б |
 | #265 | P1 | `test/e7-save-golden-v2` | Golden: `.sav` SVH2 |
 | #266 | P2 | `test/e7-fuzz-cart` | Fuzz: CART, SVH2, MEMD |
-| #394 | P2 | `docs/e7-svh2-format` | Документировать `SVH2` |
+| #379 | P0 | `feature/e7-svh2` | Формат `SVH2` (ADR-020/029) |
+| #380 | P0 | `feature/e7-save-4slots` | 4 слота × 3584 Б |
+| #381 | P0 | `feature/e7-save-api-v2` | `SAVE_COUNT`=4, `SAVE_RECORD_SIZE`=3584 |
+| #382 | P0 | `feature/e7-save-format-v2` | `SAVE_FORMAT` создаёт `SVH2` |
+| #383 | P0 | `feature/e7-save-reject-v1` | Отказ от `SVH1` |
+| #384 | P1 | `test/e7-svh2` | Unit: SVH2 |
+| #385 | P1 | `test/e7-save-4slots` | Unit: 4 слота |
+| #386 | P1 | `test/e7-save-offsets` | Unit: смещения |
+| #387 | P1 | `test/e7-save-roundtrip-3584` | Unit: roundtrip 3584 Б |
+| #388 | P1 | `test/e7-save-v1-reject` | Unit: SVH1 → `BAD_HEADER` |
+| #389 | P1 | `test/e7-save-golden-v2` | Golden: `.sav` SVH2 |
 
 ### E8. RTC, HT, LED, вибро — `feature/e8-time-actuators`
 
@@ -485,4 +495,230 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #338 | P1 | `test/e9-save-load-cycle` | Integration: полный цикл |
 | #339 | P1 | `test/e9-state-size-3584` | Unit: лимит 3584 Б |
 | #340 | P1 | `test/e9-menu-golden` | Golden: 5 кадров меню |
-| #341 | P2 | `test
+| #341 | P2 | `test/e9-perf-print` | Perf: строка 40 символов |
+| #342 | P2 | `test/e9-fuzz-tokenizer` | Fuzz: случайные строки |
+| #343 | P0 | `feature/e9-token-table` | Таблица токенов ZX Spectrum `0xA5–0xFF` (ADR-014/029) |
+| #344 | P0 | `feature/e9-number-format` | Формат чисел: ASCII + `0x0E` + 5 байт |
+| #345 | P0 | `feature/e9-tokenizer-zx` | Токенизатор ZX Spectrum на dev-машине |
+| #346 | P0 | `feature/e9-no-tokenize` | Отключение токенизации в `REM`, кавычках, `DATA`, `DEF FN` |
+| #347 | P0 | `feature/e9-interp-zx` | Интерпретатор ZX Spectrum-токенов в ПЗУ №1 |
+| #348 | P1 | `test/e9-token-table` | Unit: таблица токенов |
+| #349 | P1 | `test/e9-number-format` | Unit: числа 5 байт |
+| #350 | P1 | `test/e9-no-tokenize` | Unit: `REM`, кавычки, `DATA`, `DEF FN` |
+| #351 | P1 | `test/e9-interp-zx` | Integration: ZX Spectrum-программа |
+| #390 | P1 | `feature/e9-menu-4slots` | Меню: 4 слота (15.8) |
+| #391 | P1 | `test/e9-menu-4slots` | Unit: навигация по 4 слотам |
+| #392 | P1 | `test/e9-state-size-3584` | Unit: лимит 3584 Б |
+| #393 | P2 | `feature/e9-menu-layout-4` | Окно меню 300×140 |
+| #394 | P2 | `docs/e7-svh2-format` | Документировать `SVH2` |
+
+### E10. Android и релиз — `feature/e10-android-release`
+
+| ID | P | Ветка | Задача |
+|---|---|---|---|
+| #402 | P0 | `feature/e10-lifecycle` | onPause/onResume |
+| #403 | P0 | `feature/e10-standby` | Standby/wake, preserved RAM, `.state` |
+| #404 | P0 | `feature/e10-warm-boot` | Warm boot ≤ 100 мс |
+| #405 | P0 | `feature/e10-saf` | SAF-импорт `.cart` |
+| #406 | P0 | `feature/e10-storage` | filesDir |
+| #407 | P0 | `feature/e10-audio-focus` | AudioManager |
+| #408 | P0 | `feature/e10-keep-screen` | FLAG_KEEP_SCREEN_ON |
+| #409 | P0 | `feature/e10-vibrate-perm` | Разрешение VIBRATE |
+| #410 | P0 | `feature/e10-deterministic` | Детерминированный режим |
+| #411 | P0 | `feature/e10-replay` | Формат реплея |
+| #412 | P0 | `feature/e10-debugger-qml` | Отладчик |
+| #413 | P0 | `feature/e10-settings-qml` | Настройки |
+| #414 | P0 | `feature/e10-signing` | Подпись APK |
+| #415 | P1 | `test/e10-lifecycle` | Integration: pause/resume |
+| #416 | P1 | `test/e10-warm-golden` | Golden: warm boot хеш |
+| #417 | P1 | `test/e10-replay-golden` | Golden: реплей 600 кадров |
+| #418 | P1 | `test/e10-fps` | Perf: ≥ 55 FPS |
+| #419 | P1 | `test/e10-latency` | Perf: звук ≤ 100 мс |
+| #420 | P1 | `docs/e10-user-guide` | Пользовательская документация |
+| #421 | P2 | `test/e10-cold-timing` | Perf: cold boot ≤ 3 с |
+| #422 | P2 | `test/e10-manual-30min` | Manual: 30 минут игры |
+
+## 10.4. Workflow разработчика
+
+### Начало задачи
+
+```bash
+git checkout main
+git pull --ff-only
+git checkout -b feature/e1-cpu-block-ops
+```
+
+### Работа
+
+```bash
+git add plugins/core/cpu.cpp tests/cpu_block_test.cpp
+git commit -m "feat(cpu): add LDIR/LDDR block instructions"
+git commit -m "test(cpu): cover BC=0/1/65535 for LDIR"
+```
+
+### Синхронизация
+
+```bash
+git fetch origin
+git rebase origin/main
+```
+
+### Push и PR
+
+```bash
+git push -u origin feature/e1-cpu-block-ops
+```
+
+### PR-шаблон:
+
+```mardown
+## Что
+Реализованы LDIR/LDDR/OTIR/OTDR/INIR/INDR.
+
+## Зачем
+Closes #119.
+
+## Как
+- Таблица опкодов дополнена
+- Тайминги 21/16 T
+- Флаги Z/C/N/P/V
+
+## Тесты
+- [x] cpu_block_test
+- [x] cpu_timing_test
+- [x] ASan/UBSan
+- [x] Golden не затронуты
+
+## Чек-лист
+- [x] DoD этапа
+- [x] Документация обновлена
+- [x] CI зелёный
+```
+
+### Merge
+
+Squash and merge. Заголовок squash-коммита = заголовок PR. Ветка удаляется.
+
+### Релиз
+
+Релиз и теги — только через `tools/ci/set_tag.sh <версия>` (ADR-027): скрипт пишет `version.txt`, коммитит, создаёт **подписанный** аннотированный тег (`git tag -s -a`) и пушит теги (`git push --tags`); сам коммит в ветку не пушится. Ручное создание unsigned-тегов не допускается.
+
+```bash
+git checkout main
+git pull --ff-only
+tools/ci/set_tag.sh 1.0.0
+```
+
+### Hotfix
+
+```bash
+git checkout release/1.0
+git checkout -b hotfix/1.0.1-save-date-null
+git commit -m "fix(save): handle null RTC date"
+git checkout main
+git pull --ff-only
+tools/ci/set_tag.sh 1.0.1
+```
+
+
+## 10.5. CI-пайплайн
+
+### На каждый PR
+
+Фактические workflows (`.github/workflows/`): `ci-linux.yml` (`build-debug`, `build-release`, `asan-ubsan`), `ci-android.yml` (`build-android`), `release.yml` (на тег `v*`). Метки — `.github/labels.yml`, `stage:0`…`stage:10` соответствуют этапам `09_План_реализации.md`.
+
+| Job | Что | Блокирует merge |
+|---|---|---|
+| `build-debug` | CMake Debug, Qt 6.12 | да |
+| `build-release` | CMake Release, Qt 6.12 | да |
+| `asan-ubsan` | ASan + UBSan (Debug) | да |
+| `build-android` | SDK 34/NDK r26b, arm64-v8a, minSdk 28/target 34, APK | да |
+| `test-unit` / `test-golden` / `test-deterministic` | `ctest` только при наличии `tests/` и `BUILD_TEST=ON`; до E0 шаг не запускается | да (после E0) |
+| `coverage` | ≥ 70% | нет (warning) |
+| `clang-format` | форматирование | нет |
+| `clang-tidy` | статический анализ | нет |
+
+> До появления каталога `tests/` CI не должен создавать ложное ощущение тестов: `ctest` не запускается, в логе — предупреждение (ADR-027).
+
+### На main
+- package — артефакт `FancyConsole` и Android APK при наличии SDK/NDK.
+
+### На тег `v*`
+- `release.yml` собирает Linux Release (`build/app/FancyConsole`) и Android APK, публикует GitHub Release с changelog; тег создаётся только `tools/ci/set_tag.sh`.
+
+
+## 10.6. Правила review
+
+- 1 approval обязателен.
+- Автор не мержит сам (кроме hotfix).
+- Review в течение 24 часов.
+- Diff ≤ 400 строк; иначе дробить PR.
+- Один PR = одна задача.
+
+
+## 10.7. Трассируемость
+
+| Что | Где |
+|---|---|
+| Требование | `01`–`15` MD |
+| Эпик | issue с `epic`, `stage:N` |
+| Задача | issue с `task`, `stage:N`, `P0/P1/P2` |
+| Ветка | `feature/eN-...` |
+| Коммит | `feat(scope): ...` |
+| PR | `Closes #N` |
+| Тест | `test/eN-...`, файл `tests/...` |
+| Релиз | milestone `vX.Y.Z`, тег `vX.Y.Z` |
+
+## 10.8. Сводка по этапам и веткам
+
+Пакет/URI приложения — `io.github.zanyxdev.funcyconsole`; target — `FancyConsole`, артефакт Linux — `build/app/FancyConsole` (ADR-027). Ветка `specs` содержит спецификацию/ADR; реализация — в `feature/eN-*`.
+
+| Этап | Feature-ветка | Milestone | Тег |
+|---|---|---|---|
+| E0 | `feature/e0-project-skeleton` | v0.1.0 | v0.1.0 |
+| E1 | `feature/e1-cpu-core` | v0.2.0 | v0.2.0 |
+| E2 | `feature/e2-video-low-high` | v0.3.0 | v0.3.0 |
+| E3 | `feature/e3-blitter` | v0.4.0 | v0.4.0 |
+| E4 | `feature/e4-sprites` | v0.5.0 | v0.5.0 |
+| E5 | `feature/e5-input` | v0.6.0 | v0.6.0 |
+| E6 | `feature/e6-audio` | v0.7.0 | v0.7.0 |
+| E7 | `feature/e7-cartridge` | v0.8.0 | v0.8.0 |
+| E8 | `feature/e8-time-actuators` | v0.9.0 | v0.9.0 |
+| E9 | `feature/e9-basic` | v0.10.0 | v0.10.0 |
+| E10 | `feature/e10-android-release` | v1.0.0 | v1.0.0 |
+
+## 10.9. Чек-лист перед PR
+
+- [ ] Ветка названа по шаблону
+- [ ] Conventional Commits
+- [ ] `git rebase origin/main`
+- [ ] Все тесты этапа проходят
+- [ ] ASan/UBSan чисто
+- [ ] Golden не изменились
+- [ ] Детерминированный прогон — одинаковый хеш
+- [ ] Документация обновлена
+- [ ] Mermaid-схемы актуальны
+- [ ] DoD этапа выполнен
+- [ ] PR-шаблон заполнен
+- [ ] `Closes #N`
+- [ ] CI зелёный
+- [ ] Review получен
+
+## 10.10. Чек-лист перед релизом
+
+- [ ] Все эпики milestone закрыты
+- [ ] Все P0/P1 задачи закрыты
+- [ ] CI на `release/x.y` зелёный
+- [ ] Golden 0 байт
+- [ ] Реплей 600 кадров совпадает
+- [ ] APK подписан, пакет `io.github.zanyxdev.funcyconsole`, API 28 и 34
+- [ ] Linux-артефакт `build/app/FancyConsole` собран
+- [ ] 30 минут игры без crash
+- [ ] 60 FPS на среднем устройстве
+- [ ] Звук ≤ 100 мс, вибрация работает
+- [ ] Changelog сгенерирован
+- [ ] Подписанный тег `vX.Y.Z` создан через `tools/ci/set_tag.sh` (ADR-027)
+- [ ] GitHub Release опубликован (`release.yml`)
+- [ ] Документация пользователя обновлена
+
+

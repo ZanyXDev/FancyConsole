@@ -255,7 +255,6 @@ flowchart TB
             S5[PRNG 0x75–0x79]
             S6[DEBUG_PORT 0x7F]
             S7[PRESERVED_MAGIC 0x7A]
-
         end
     end
 ```
@@ -395,18 +394,6 @@ stateDiagram-v2
     POWER_ON --> RESET_HARD: аппаратный reset
     POWER_ON --> RESET_SOFT: SYS_CTRL.reset
 
-<<<<<<< HEAD
-    RESET_COLD --> INIT_MEM: очистка RAM/VRAM
-    INIT_MEM --> INIT_PERIPH: инициализация портов
-    INIT_PERIPH --> BOOT_LOADER: PC = 0x0000
-
-    RESET_HARD --> INIT_PERIPH
-    RESET_SOFT --> BOOT_LOADER
-
-    BOOT_LOADER --> RUN
-    RUN --> RESET_SOFT: SYS_CTRL.reset
-    RUN --> SLEEP: SYS_CTRL.sleep
-    SLEEP --> RESET_HARD: wake
     RESET_COLD --> INIT_MEM: очистка RAM/VRAM/системной RAM/preserved RAM
     INIT_MEM --> INIT_PERIPH: инициализация портов, HT=0, LED/вибро/AUDIO_MODE off
     INIT_PERIPH --> BOOT_LOADER: PC = 0x0000, BOOT_CAUSE=COLD
