@@ -8,10 +8,5 @@
         <source>Math PvP Duel</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location filename="../qml/Main.qml" line="155"/>
-        <source>First start or Permissions undetermined.</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 </TS>
