@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Post-checkout hook: предупреждает о расхождении doc/ с specs
+# при переключении на ветку.
+#
+# Установка:
+#   tools/install-hooks.sh
+
+PREV_HEAD="$1"
+NEW_HEAD="$2"
+BRANCH_FLAG="$3"  # 1 = branch checkout, 0 = file checkout
+
+if [[ "$BRANCH_FLAG" != "1" ]]; then
+    exit 0
+fi
+
+SPECS_BRANCH="specs"
+DOC_DIR="doc"
+
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+
+if [[ "$CURRENT_BRANCH" == "$SPECS_BRANCH" ]]; then
+    exit 0
+fi
+
+if ! git rev-parse --verify "$SPECS_BRANCH" >/dev/null 2>&1; then
+    exit 0
+fi
+
+if ! git cat-file -e "$SPECS_BRANCH:$DOC_DIR" 2>/dev/null; then
+    exit 0
+fi
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+git archive "$SPECS_BRANCH" "$DOC_DIR" | tar -x -C "$TMP"
+
+if diff -rq "$DOC_DIR" "$TMP/$DOC_DIR" >/dev/null 2>&1; then
+    exit 0
+fi
+
+echo ""
+echo "⚠  doc/ в ветке '$CURRENT_BRANCH' отличается от '$SPECS_BRANCH'."
+echo "   Для синхронизации выполните:"
+echo "     tools/merge-specs-doc.sh"
+echo "   или:"
+echo "     tools/sync-doc.sh"
+echo ""
+exit 0
