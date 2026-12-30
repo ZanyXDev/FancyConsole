@@ -178,6 +178,34 @@ Accepted
 | `doc/` в `eN-*` устарел | `tools/check-doc-all-branches.sh`; синхронизация перед merge в `main` |
 | Большой размер клона | Приемлемо; `doc/` ~800 КБ |
 
+## Инструменты автоматизации
+
+### Расположение
+
+| Артефакт | Где живёт | Источник | Распространение |
+|---|---|---|---|
+| `tools/merge-specs-doc.sh` | `main`, `eN-*` | `main` | merge/rebase |
+| `tools/sync-doc.sh` | `main`, `eN-*` | `main` | merge/rebase |
+| `tools/check-doc-all-branches.sh` | `main`, `eN-*` | `main` | merge/rebase |
+| `tools/hooks/post-checkout` | `main`, `eN-*` | `main` | установка в `.git/hooks/` |
+| `.github/workflows/doc-sync.yml` | `main`, `eN-*` | `main` | merge/rebase |
+
+### Правила
+
+1. Инструменты — **код**, а не документация. Живут в `main`.
+2. `specs` содержит **только** `doc/` (Markdown) и ADR.
+3. Инструменты **не** синхронизируются из `specs`.
+4. Разработка инструментов — в `feature/e0-doc-tools` (или аналогичной ветке), merge в `main`.
+5. В `eN-*` инструменты попадают через обычный merge/rebase из `main`.
+6. `post-checkout` hook устанавливается вручную или скриптом `tools/install-hooks.sh` (в `main`).
+
+### Установка hook
+
+```bash
+# В любой ветке, где есть tools/hooks/post-checkout
+cp tools/hooks/post-checkout .git/hooks/post-checkout
+chmod +x .git/hooks/post-checkout
+
 ## Ссылки
 
 - `10_Git_ветки_и_задачи.md` — модель ветвления, ветка `specs`
