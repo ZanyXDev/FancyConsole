@@ -3,6 +3,8 @@
 ## 10.1. Модель ветвления
 
 Trunk-based с короткоживущими feature-ветками и релизными тегами.
+Ветка `specs` — линия спецификации и ADR; реализация ведётся в `feature/eN-*` (фактические ветки: `e0-repo-structure`, `e1-cpu-core`).
+
 ```
 main ───●───●───●───●───●───●───●───●───►
 \ \ \ \
@@ -28,6 +30,7 @@ f0 f1 f2 f3 f4
 | Release | `release/x.y` | `main` | `main` + тег | до релиза |
 
 ### Именование
+
 ```
 feature/e1-cpu-core
 feature/e2-video-low-high
@@ -110,7 +113,7 @@ milestone: v0.2.0
 `feature/e1-cpu-core`
 ```
 
-## Задача
+### Задача
 
 ```markdown
 ---
@@ -131,7 +134,7 @@ milestone: v0.2.0
 - [ ] cpu_timing_test: точные T
 
 ## DoD
-- Код в `core/cpu.cpp`
+- Код в `plugins/core/cpu.cpp` (чистая логика — без QML/Android API, ADR-028)
 - Тесты проходят
 - ASan/UBSan чисто
 - Покрытие ≥ 70%
@@ -162,10 +165,9 @@ CRC32 заголовка считается с обнулённым полем 0
 
 ## Ветка
 `fix/e7-svh2-crc-header`
-
 ```
 
-## Тест
+### Тест
 
 ```markdown
 ---
@@ -196,11 +198,12 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | Риск | `risk` |
 | Блокер | `blocker` |
 
-###  Уточнение значений специфических меток
-	- `spike` — термин из Agile/Scrum: короткая исследовательская задача с жёстким лимитом времени (time-boxed), цель которой — не готовый продакшн-код, а ответ на технический вопрос, проверка работоспособности подхода или прототип (PoC).
-	- `adr` — Architecture Decision Record: документ (обычно в папке docs/adr/), в котором фиксируется важное архитектурное решение, его контекст, рассмотренные альтернативы и последствия.
-	- `ht` — в контексте аппаратных модулей (rtc, led, vibro)  означает Hardware Timer (аппаратный таймер/делитель частоты). Если у вас в проекте это сокращение означает что-то другое (например, HyperThreading или Host Transport), просто поправьте строку description в YAML-файле.
-	- `memr` — в связке с monitor, basic и memory обозначает Memory Reader (просмотрщик/дампер памяти в отладчике) или Memory Register (регистры управления памятью).
+### Уточнение значений специфических меток
+
+- `spike` — короткая исследовательская задача с жёстким лимитом времени (time-boxed), цель — не продакшн-код, а ответ на технический вопрос, проверка подхода или прототип (PoC).
+- `adr` — Architecture Decision Record: документ (обычно в `doc/adr/`), фиксирующий архитектурное решение, контекст, альтернативы и последствия.
+- `ht` — Hardware Timer (аппаратный таймер/делитель частоты). В контексте модулей `rtc`, `led`, `vibro` — именно таймер.
+- `memr` — в связке с `monitor`, `basic`, `memory` — Memory Reader (просмотрщик/дампер памяти в отладчике) или Memory Register (регистры управления памятью).
 
 ### Milestones
 
@@ -218,7 +221,6 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | `v0.10.0` | E9 | `v0.10.0` |
 | `v1.0.0` | E10 | `v1.0.0` |
 
-
 ## 10.3. Задачи по этапам
 
 Формат: `#ID [P] [ветка] Заголовок — краткое описание`.
@@ -227,14 +229,14 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 
 | ID | P | Ветка | Задача |
 |---|---|---|---|
-| #100 | P0 | `feature/e0-repo-structure` | Структура каталогов |
-| #101 | P0 | `feature/e0-cmake` | CMake, ctest |
+| #100 | P0 | `feature/e0-repo-structure` | Структура `app/`, `plugins/`, `assets/`, `tools/`, `doc/`, `tests/` (ADR-028) |
+| #101 | P0 | `feature/e0-cmake` | CMake, три QML-модуля, `BUILD_TEST` (`tests/` в E0) |
 | #102 | P0 | `feature/e0-qml-window` | QML: пустое окно |
-| #103 | P0 | `feature/e0-ci-linux` | CI Linux |
-| #104 | P0 | `feature/e0-ci-android` | CI Android |
+| #103 | P0 | `feature/e0-ci-linux` | CI Linux: Qt 6.12, ASan/UBSan; `ctest` только при наличии `tests/` (ADR-027) |
+| #104 | P0 | `feature/e0-ci-android` | CI Android: SDK 34/NDK r26b, arm64-v8a, minSdk 28/target 34 (ADR-027) |
 | #105 | P0 | `docs/e0-readme` | README, .gitignore, лицензия |
 | #106 | P1 | `feature/e0-build-script` | tools/build_android.sh |
-| #107 | P1 | `test/e0-smoke` | Smoke-тест Qt Test |
+| #107 | P1 | `test/e0-smoke` | Smoke-тест Qt Test (после создания `tests/`) |
 | #108 | P1 | `feature/e0-headless` | Headless-запуск |
 
 ### E1. CPU и память — `feature/e1-cpu-core`
@@ -271,13 +273,13 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #137 | P0 | `feature/e1-cpu-registers` | Регистры A/F/BC/DE/HL/SP/PC/IX/IY/AF' |
 | #138 | P0 | `feature/e1-io-ports` | Диспетчер I/O-портов, 5 классов |
 | #139 | P0 | `feature/e1-port-map` | Перечень портов, документирование |
-| #140 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт |
-| #141 | P1 | `test/e1-registers` | Unit: регистры, флаги |
-| #142 | P2	| `feature/e1-cpu-sysregs`	| Поля I, R, IFF1, IFF2, IM в Registers|
-| #143 | P2	| `feature/e1-cpu-di-ei` |	DI, EI, IM 0/1/2 (no-op)|
-| #144 | P2	| `feature/e1-cpu-ld-ir`| LD I,A, LD A,I, LD R,A, LD A,R|
-| #145 | P2	| `feature/e1-cpu-retn-reti` |	RETN, RETI|
-| #146 | P3	| `test/e1-cpu-sysregs`	| Unit: поля, флаги LD A,I/R|
+| #395 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт (ID перенумерован из #140, ADR-029) |
+| #396 | P1 | `test/e1-registers` | Unit: регистры, флаги (ID перенумерован из #141, ADR-029) |
+| #397 | P2 | `feature/e1-cpu-sysregs` | Поля I, R, IFF1, IFF2, IM в Registers (ID перенумерован из #142, ADR-029) |
+| #398 | P2 | `feature/e1-cpu-di-ei` | DI, EI, IM 0/1/2 (ADR-023) (ID перенумерован из #143, ADR-029) |
+| #399 | P2 | `feature/e1-cpu-ld-ir` | LD I,A, LD A,I, LD R,A, LD A,R (ADR-023) (ID перенумерован из #144, ADR-029) |
+| #400 | P2 | `feature/e1-cpu-retn-reti` | RETN, RETI (ADR-023) (ID перенумерован из #145, ADR-029) |
+| #401 | P3 | `test/e1-cpu-sysregs` | Unit: поля, флаги LD A,I/R, PV=IFF2, R на M1 (ID перенумерован из #146, ADR-029) |
 
 ### E2. Видео — `feature/e2-video-low-high`
 
@@ -293,12 +295,12 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #147 | P0 | `feature/e2-framebuffer` | framebuffer() RGBA8888 |
 | #148 | P0 | `feature/e2-video-item` | VideoItem + QSGTexture |
 | #149 | P0 | `feature/e2-double-buffer` | Двойная буферизация |
-| #150 | P0 | `feature/e2-boot-anim` | Экранный тест: рамка |
-| #151 | P0 | `feature/e2-boot-splash` | Splash «PipBoy1975» |
+| #150 | P0 | `feature/e2-boot-anim` | Экранный тест: 40 кадров, шаг 4 px, клип `(0,0)-(319,199)` (ADR-026) |
+| #151 | P0 | `feature/e2-boot-splash` | Splash «PipBoy1975», 96 кадров (`40..135`) (ADR-026) |
 | #152 | P1 | `test/e2-video-unit` | Unit: адресация, letterbox |
 | #153 | P1 | `test/e2-golden-low` | Golden: low |
 | #154 | P1 | `test/e2-golden-high` | Golden: high |
-| #155 | P1 | `test/e2-boot-golden` | Golden: кадры 0/24/120/121 |
+| #155 | P1 | `test/e2-boot-golden` | Golden: кадры 0/39/40/135/136 (ADR-026) |
 | #156 | P2 | `test/e2-perf-fps` | FPS ≥ 60 Linux, ≥ 55 Android |
 
 ### E3. Шрифт и блиттер — `feature/e3-blitter`
@@ -350,16 +352,16 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | ID | P | Ветка | Задача |
 |---|---|---|---|
 | #200 | P0 | `feature/e5-matrix` | Матрица 4×4, 11 кнопок |
-| #201 | P0 | `feature/e5-arbitration` | Last-pressed-wins |
+| #201 | P0 | `feature/e5-arbitration` | Left — 4 независимых бита (Kempston), Right — last-pressed-wins (ADR-024) |
 | #202 | P0 | `feature/e5-service` | Service-кнопки независимы |
 | #203 | P0 | `feature/e5-vblank-poll` | Опрос на vblank |
-| #204 | P0 | `feature/e5-masks` | STATE/PRESS/UP |
+| #204 | P0 | `feature/e5-masks` | STATE/PRESS/UP, `KEMPSTON` `0x1F` = `STATE_LO & 0x1F` |
 | #205 | P0 | `feature/e5-fifo` | FIFO 64×2 |
 | #206 | P0 | `feature/e5-api` | INPUT_* |
 | #207 | P0 | `feature/e5-qml-gamepad` | QML-геймпад |
 | #208 | P0 | `feature/e5-host-map` | Маппинг клавиатуры |
 | #209 | P1 | `test/e5-mask-unit` | Unit: фронты |
-| #210 | P1 | `test/e5-arb-unit` | Unit: взаимоисключение |
+| #210 | P1 | `test/e5-arb-unit` | Unit: Left-диагонали, Right last-pressed-wins, Service независимы |
 | #211 | P1 | `test/e5-fifo-unit` | Unit: overflow |
 | #212 | P1 | `test/e5-replay` | Детерминированный ввод |
 
@@ -393,10 +395,10 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #246 | P0 | `feature/e7-memr-read` | MEMR_READ |
 | #247 | P0 | `feature/e7-memr-api` | MEMR_* |
 | #248 | P0 | `feature/e7-sram-window` | SRAM 16 КБ |
-| #249 | P0 | `feature/e7-svh2` | Формат SVH2 |
+| #249 | P0 | `feature/e7-svh2` | Формат SVH2 (ADR-020) |
 | #250 | P0 | `feature/e7-save-4slots` | 4 слота × 3584 Б |
 | #251 | P0 | `feature/e7-save-offsets` | Смещения `2048 + n × 3584` |
-| #252 | P0 | `feature/e7-save-api` | SAVE_* |
+| #252 | P0 | `feature/e7-save-api` | SAVE_* (`SAVE_COUNT=4`, `SAVE_RECORD_SIZE=3584`) |
 | #253 | P0 | `feature/e7-save-date` | Дата из RTC |
 | #254 | P0 | `feature/e7-save-file` | .sav 16 КБ |
 | #255 | P0 | `feature/e7-save-reject-v1` | Отказ от SVH1 |
@@ -411,6 +413,7 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #264 | P1 | `test/e7-save-roundtrip` | Unit: roundtrip 3584 Б |
 | #265 | P1 | `test/e7-save-golden-v2` | Golden: `.sav` SVH2 |
 | #266 | P2 | `test/e7-fuzz-cart` | Fuzz: CART, SVH2, MEMD |
+| #394 | P2 | `docs/e7-svh2-format` | Документировать `SVH2` |
 
 ### E8. RTC, HT, LED, вибро — `feature/e8-time-actuators`
 
@@ -435,7 +438,7 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #286 | P1 | `test/e8-vibro-unit` | Unit: вибро |
 | #287 | P1 | `test/e8-led-codes` | Unit: все коды 1–9 |
 | #288 | P1 | `test/e8-cpu-indep` | Integration: CPU завис, актуаторы гаснут |
-| #289 | P1 | `test/e8-golden-ht` | Golden: 60 кадров, HT = 1000 мс |
+| #289 | P1 | `test/e8-golden-ht` | Golden/Integration: 60 кадров = 999 тиков HT + 7980 T; 1000-й тик на 8 000 000 T (ADR-019) |
 
 ### E9. BASIC runtime, монитор, меню — `feature/e9-basic`
 
@@ -482,212 +485,4 @@ High-режим 320×200, 16 цветов, 2 страницы, letterbox 20+20.
 | #338 | P1 | `test/e9-save-load-cycle` | Integration: полный цикл |
 | #339 | P1 | `test/e9-state-size-3584` | Unit: лимит 3584 Б |
 | #340 | P1 | `test/e9-menu-golden` | Golden: 5 кадров меню |
-| #341 | P2 | `test/e9-perf-print` | Perf: строка 40 символов |
-| #342 | P2 | `test/e9-fuzz-tokenizer` | Fuzz: случайные строки |
-
-### E10. Android и релиз — `feature/e10-android-release`
-
-| ID | P | Ветка | Задача |
-|---|---|---|---|
-| #350 | P0 | `feature/e10-lifecycle` | onPause/onResume |
-| #351 | P0 | `feature/e10-standby` | Standby/wake, preserved RAM, `.state` |
-| #352 | P0 | `feature/e10-warm-boot` | Warm boot ≤ 100 мс |
-| #353 | P0 | `feature/e10-saf` | SAF-импорт `.cart` |
-| #354 | P0 | `feature/e10-storage` | filesDir |
-| #355 | P0 | `feature/e10-audio-focus` | AudioManager |
-| #356 | P0 | `feature/e10-keep-screen` | FLAG_KEEP_SCREEN_ON |
-| #357 | P0 | `feature/e10-vibrate-perm` | Разрешение VIBRATE |
-| #358 | P0 | `feature/e10-deterministic` | Детерминированный режим |
-| #359 | P0 | `feature/e10-replay` | Формат реплея |
-| #360 | P0 | `feature/e10-debugger-qml` | Отладчик |
-| #361 | P0 | `feature/e10-settings-qml` | Настройки |
-| #362 | P0 | `feature/e10-signing` | Подпись APK |
-| #363 | P1 | `test/e10-lifecycle` | Integration: pause/resume |
-| #364 | P1 | `test/e10-warm-golden` | Golden: warm boot хеш |
-| #365 | P1 | `test/e10-replay-golden` | Golden: реплей 600 кадров |
-| #366 | P1 | `test/e10-fps` | Perf: ≥ 55 FPS |
-| #367 | P1 | `test/e10-latency` | Perf: звук ≤ 100 мс |
-| #368 | P1 | `docs/e10-user-guide` | Пользовательская документация |
-| #369 | P2 | `test/e10-cold-timing` | Perf: cold boot ≤ 3 с |
-| #370 | P2 | `test/e10-manual-30min` | Manual: 30 минут игры |
-
-## 10.4. Workflow разработчика
-
-### Начало задачи
-
-```bash
-git checkout main
-git pull --ff-only
-git checkout -b feature/e1-cpu-block-ops
-```
-
-### Работа
-
-```bash
-git add core/cpu.cpp tests/cpu_block_test.cpp
-git commit -m "feat(cpu): add LDIR/LDDR block instructions"
-git commit -m "test(cpu): cover BC=0/1/65535 for LDIR"
-```
-
-### Синхронизация
-
-```bash
-git fetch origin
-git rebase origin/main
-```
-
-### Push и PR
-
-```bash
-git push -u origin feature/e1-cpu-block-ops
-```
-
-### PR-шаблон:
-
-```mardown
-## Что
-Реализованы LDIR/LDDR/OTIR/OTDR/INIR/INDR.
-
-## Зачем
-Closes #119.
-
-## Как
-- Таблица опкодов дополнена
-- Тайминги 21/16 T
-- Флаги Z/C/N/P/V
-
-## Тесты
-- [x] cpu_block_test
-- [x] cpu_timing_test
-- [x] ASan/UBSan
-- [x] Golden не затронуты
-
-## Чек-лист
-- [x] DoD этапа
-- [x] Документация обновлена
-- [x] CI зелёный
-```
-
-### Merge
-
-Squash and merge. Заголовок squash-коммита = заголовок PR. Ветка удаляется.
-
-### Релиз
-
-```bash
-git checkout main
-git pull --ff-only
-git checkout -b release/1.0
-git tag -a v1.0.0 -m "Release 1.0.0"
-git push origin release/1.0 v1.0.0
-```
-
-### Hotfix
-
-```bash
-git checkout release/1.0
-git checkout -b hotfix/1.0.1-save-date-null
-git commit -m "fix(save): handle null RTC date"
-git tag -a v1.0.1 -m "Hotfix 1.0.1"
-```
-
-
-## 10.5. CI-пайплайн
-
-### На каждый PR
-
-| Job | Что | Блокирует merge |
-|---|---|---|
-| `build-linux-debug` | CMake Debug | да |
-| `build-linux-release` | CMake Release | да |
-| `asan-ubsan` | ASan + UBSan | да |
-| `build-android` | arm64-v8a, minSdk 28 | да |
-| `test-unit` | ctest | да |
-| `test-golden` | golden PNG/WAV, 0 байт | да |
-| `test-deterministic` | 60 кадров, одинаковый хеш | да |
-| `coverage` | ≥ 70% | нет (warning) |
-| `clang-format` | форматирование | нет |
-| `clang-tidy` | статический анализ | нет |
-
-
-### На main
-- build-android-release — подписанный APK (nightly).
-- package — артефакт APK + Linux tar.gz.
-
-### На тег
-- release — GitHub Release.
-- changelog — генерация из Conventional Commits.
-
-
-## 10.6. Правила review
-
-- 1 approval обязателен.
-- Автор не мержит сам (кроме hotfix).
-- Review в течение 24 часов.
-- Diff ≤ 400 строк; иначе дробить PR.
-- Один PR = одна задача.
-
-
-## 10.7. Трассируемость
-
-| Что | Где |
-|---|---|
-| Требование | `01`–`15` MD |
-| Эпик | issue с `epic`, `stage:N` |
-| Задача | issue с `task`, `stage:N`, `P0/P1/P2` |
-| Ветка | `feature/eN-...` |
-| Коммит | `feat(scope): ...` |
-| PR | `Closes #N` |
-| Тест | `test/eN-...`, файл `tests/...` |
-| Релиз | milestone `vX.Y.Z`, тег `vX.Y.Z` |
-
-## 10.8. Сводка по этапам и веткам
-
-| Этап | Feature-ветка | Milestone | Тег |
-|---|---|---|---|
-| E0 | `feature/e0-project-skeleton` | v0.1.0 | v0.1.0 |
-| E1 | `feature/e1-cpu-core` | v0.2.0 | v0.2.0 |
-| E2 | `feature/e2-video-low-high` | v0.3.0 | v0.3.0 |
-| E3 | `feature/e3-blitter` | v0.4.0 | v0.4.0 |
-| E4 | `feature/e4-sprites` | v0.5.0 | v0.5.0 |
-| E5 | `feature/e5-input` | v0.6.0 | v0.6.0 |
-| E6 | `feature/e6-audio` | v0.7.0 | v0.7.0 |
-| E7 | `feature/e7-cartridge` | v0.8.0 | v0.8.0 |
-| E8 | `feature/e8-time-actuators` | v0.9.0 | v0.9.0 |
-| E9 | `feature/e9-basic` | v0.10.0 | v0.10.0 |
-| E10 | `feature/e10-android-release` | v1.0.0 | v1.0.0 |
-
-## 10.9. Чек-лист перед PR
-
-- [ ] Ветка названа по шаблону
-- [ ] Conventional Commits
-- [ ] `git rebase origin/main`
-- [ ] Все тесты этапа проходят
-- [ ] ASan/UBSan чисто
-- [ ] Golden не изменились
-- [ ] Детерминированный прогон — одинаковый хеш
-- [ ] Документация обновлена
-- [ ] Mermaid-схемы актуальны
-- [ ] DoD этапа выполнен
-- [ ] PR-шаблон заполнен
-- [ ] `Closes #N`
-- [ ] CI зелёный
-- [ ] Review получен
-
-## 10.10. Чек-лист перед релизом
-
-- [ ] Все эпики milestone закрыты
-- [ ] Все P0/P1 задачи закрыты
-- [ ] CI на `release/x.y` зелёный
-- [ ] Golden 0 байт
-- [ ] Реплей 600 кадров совпадает
-- [ ] APK подписан, API 28 и 34
-- [ ] 30 минут игры без crash
-- [ ] 60 FPS на среднем устройстве
-- [ ] Звук ≤ 100 мс, вибрация работает
-- [ ] Changelog сгенерирован
-- [ ] Тег `vX.Y.Z` создан
-- [ ] GitHub Release опубликован
-- [ ] Документация пользователя обновлена
-
-
+| #341 | P2 | `test

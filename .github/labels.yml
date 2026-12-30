@@ -11,6 +11,9 @@
 - name: test
   color: "006B75"
   description: "Написание или исправление модульных, интеграционных или ROM-тестов"
+- name: golden
+  color: "006B75"
+  description: "Golden-эталон (PNG/WAV/дамп состояния)"
 - name: docs
   color: "0075CA"
   description: "Обновление документации, комментариев или спецификаций"
@@ -24,189 +27,40 @@
   color: "CFD3D7"
   description: "Рутинное обслуживание: рефакторинг, зависимости, настройка сборки"
 
-# Этап
+# Этап (соответствует 09_План_реализации.md / 10_Git_ветки_и_задачи.md)
 - name: "stage:0"
   color: "0E8A16"
-  description: "Этап 0: инициализация, каркас проекта и базовое окружение"
+  description: "E0: каркас — app/plugins/assets/tools/doc, CMake, CI, тесты"
 - name: "stage:1"
   color: "0E8A16"
-  description: "Этап 1: базовые компоненты и минимальный цикл выполнения"
+  description: "E1: память и CPU, планировщик, HT, preserved RAM"
 - name: "stage:2"
   color: "0E8A16"
-  description: "Этап 2: подсистемы памяти и периферии"
+  description: "E2: видео low/high и QML-рендер, boot-анимация и splash"
 - name: "stage:3"
   color: "0E8A16"
-  description: "Этап 3: графический конвейер и вывод изображения"
+  description: "E3: шрифт и блиттер"
 - name: "stage:4"
   color: "0E8A16"
-  description: "Этап 4: звук, таймеры и прерывания"
+  description: "E4: спрайты и коллизии"
 - name: "stage:5"
   color: "0E8A16"
-  description: "Этап 5: ввод, картриджи и сохранения"
+  description: "E5: ввод (Left Kempston, Right last-pressed-wins, FIFO)"
 - name: "stage:6"
   color: "0E8A16"
-  description: "Этап 6: отладочные инструменты (монитор, инспектор памяти)"
+  description: "E6: звук (PC speaker/Covox, 735 семплов/кадр)"
 - name: "stage:7"
   color: "0E8A16"
-  description: "Этап 7: встроенный интерпретатор / системное меню"
+  description: "E7: картридж, save SVH2/SS01, MEMR"
 - name: "stage:8"
   color: "0E8A16"
-  description: "Этап 8: пользовательский интерфейс (Qt/QML) и портирование"
+  description: "E8: RTC, HT, LED, вибро"
 - name: "stage:9"
   color: "0E8A16"
-  description: "Этап 9: оптимизация производительности и точности"
+  description: "E9: BASIC runtime, монитор, меню"
 - name: "stage:10"
   color: "0E8A16"
-  description: "Этап 10: стабилизация, релиз и документация"
-
-# Приоритет
-- name: P0
-  color: "B60205"
-  description: "Критический приоритет: требует немедленного исправления"
-- name: P1
-  color: "D93F0B"
-  description: "Высокий приоритет: нужно сделать в текущем цикле"
-- name: P2
-  color: "FBCA04"
-  description: "Средний приоритет: плановая задача"
-- name: P3
-  color: "C2E0C6"
-  description: "Низкий приоритет: можно отложить"
-
-# Модуль (ядро и аппаратные подсистемы)
-- name: cpu
-  color: "5319E7"
-  description: "Эмуляция центрального процессора, инструкций и прерываний"
-- name: memory
-  color: "5319E7"
-  description: "Шина данных, маппинг адресов, RAM/ROM"
-- name: video
-  color: "5319E7"
-  description: "Видеоконтроллер, развёртка кадра и вывод графики"
-- name: blitter
-  color: "5319E7"
-  description: "Аппаратный блиттер и быстрое копирование блоков графики"
-- name: sprite
-  color: "5319E7"
-  description: "Подсистема отрисовки спрайтов"
-- name: collision
-  color: "5319E7"
-  description: "Аппаратное детектирование столкновений спрайтов/фонов"
-- name: input
-  color: "5319E7"
-  description: "Обработка кнопок, геймпадов и клавиатуры"
-- name: audio
-  color: "5319E7"
-  description: "Звуковой чип, синтез и вывод аудиопотока"
-- name: rtc
-  color: "5319E7"
-  description: "Real-Time Clock — часы реального времени"
-- name: ht
-  color: "5319E7"
-  description: "Hardware Timer — аппаратные таймеры и счётчики"
-- name: led
-  color: "5319E7"
-  description: "Индикаторные светодиоды устройства"
-- name: vibro
-  color: "5319E7"
-  description: "Виброотклик (rumble / haptic feedback)"
-- name: cartridge
-  color: "5319E7"
-  description: "Загрузка образов картриджей, мапперы и заголовки ROM"
-- name: save
-  color: "5319E7"
-  description: "Сохранения состояния (save states) и энергонезависимая память (SRAM/Flash)"
-
-# Модуль (инструменты, UI и инфраструктура)
-- name: memr
-  color: "1D76DB"
-  description: "Memory Reader / Viewer — инспектор и дамп памяти в реальном времени"
-- name: basic
-  color: "1D76DB"
-  description: "Встроенный интерпретатор BASIC или скриптовый движок"
-- name: monitor
-  color: "1D76DB"
-  description: "Встроенный машинный монитор / отладчик (дизассемблер, брейкпоинты)"
-- name: menu
-  color: "1D76DB"
-  description: "Системное экранное меню (OSD) или лаунчер"
-- name: android
-  color: "006B75"
-  description: "Сборка, адаптация и особенности работы под Android"
-- name: qml
-  color: "006B75"
-  description: "Графический интерфейс на базе Qt Quick / QML"
-- name: ci
-  color: "006B75"
-  description: "Непрерывная интеграция, автосборка и прогон тестов"
-
-# Риск и Блокер
-- name: risk
-  color: "E99695"
-  description: "Задача с высоким техническим риском или неопределённостью"
-- name: blocker
-  color: "B60205"
-  description: "Блокирует выполнение других задач или релиз"
-# Тип
-- name: epic
-  color: "3E4B9E"
-  description: "Крупная функциональная задача, объединяющая несколько подзадач"
-- name: task
-  color: "1D76DB"
-  description: "Обычная задача на разработку или доработку"
-- name: bug
-  color: "D73A4A"
-  description: "Ошибка в работе кода или эмуляции"
-- name: test
-  color: "006B75"
-  description: "Написание или исправление модульных, интеграционных или ROM-тестов"
-- name: docs
-  color: "0075CA"
-  description: "Обновление документации, комментариев или спецификаций"
-- name: spike
-  color: "FBCA04"
-  description: "Исследовательская задача или прототипирование для проверки гипотезы"
-- name: adr
-  color: "5319E7"
-  description: "Architecture Decision Record — фиксация архитектурного решения"
-- name: chore
-  color: "CFD3D7"
-  description: "Рутинное обслуживание: рефакторинг, зависимости, настройка сборки"
-
-# Этап
-- name: "stage:0"
-  color: "0E8A16"
-  description: "Этап 0: инициализация, каркас проекта и базовое окружение"
-- name: "stage:1"
-  color: "0E8A16"
-  description: "Этап 1: базовые компоненты и минимальный цикл выполнения"
-- name: "stage:2"
-  color: "0E8A16"
-  description: "Этап 2: подсистемы памяти и периферии"
-- name: "stage:3"
-  color: "0E8A16"
-  description: "Этап 3: графический конвейер и вывод изображения"
-- name: "stage:4"
-  color: "0E8A16"
-  description: "Этап 4: звук, таймеры и прерывания"
-- name: "stage:5"
-  color: "0E8A16"
-  description: "Этап 5: ввод, картриджи и сохранения"
-- name: "stage:6"
-  color: "0E8A16"
-  description: "Этап 6: отладочные инструменты (монитор, инспектор памяти)"
-- name: "stage:7"
-  color: "0E8A16"
-  description: "Этап 7: встроенный интерпретатор / системное меню"
-- name: "stage:8"
-  color: "0E8A16"
-  description: "Этап 8: пользовательский интерфейс (Qt/QML) и портирование"
-- name: "stage:9"
-  color: "0E8A16"
-  description: "Этап 9: оптимизация производительности и точности"
-- name: "stage:10"
-  color: "0E8A16"
-  description: "Этап 10: стабилизация, релиз и документация"
+  description: "E10: Android и релиз"
 
 # Приоритет
 - name: P0
