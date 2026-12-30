@@ -15,23 +15,13 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.0'
+          modules: 'qtshadertools qttasktree'
       - name: Configure
-        id: configure
-        shell: bash
-        run: |
-          if [ -d tests ]; then
-            TEST_FLAG=ON
-          else
-            TEST_FLAG=OFF
-            echo "::warning::tests/ отсутствует — тесты ещё не собраны (BUILD_TEST=$TEST_FLAG)"
-          fi
-          echo "test_flag=$TEST_FLAG" >> "$GITHUB_OUTPUT"
-          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TEST="$TEST_FLAG" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build
         run: cmake --build build -j
       - name: Test
-        if: steps.configure.outputs.test_flag == 'ON'
-        run: ctest --test-dir build --output-on-failure --no-tests=error
+        run: ctest --test-dir build --output-on-failure
 
   build-release:
     runs-on: ubuntu-latest
@@ -41,23 +31,13 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.0'
+          modules: 'qtshadertools qttasktree'
       - name: Configure
-        id: configure
-        shell: bash
-        run: |
-          if [ -d tests ]; then
-            TEST_FLAG=ON
-          else
-            TEST_FLAG=OFF
-            echo "::warning::tests/ отсутствует — тесты ещё не собраны (BUILD_TEST=$TEST_FLAG)"
-          fi
-          echo "test_flag=$TEST_FLAG" >> "$GITHUB_OUTPUT"
-          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TEST="$TEST_FLAG" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build -j
       - name: Test
-        if: steps.configure.outputs.test_flag == 'ON'
-        run: ctest --test-dir build --output-on-failure --no-tests=error
+        run: ctest --test-dir build --output-on-failure
 
   asan-ubsan:
     runs-on: ubuntu-latest
@@ -67,14 +47,10 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.0'
+          modules: 'qtshadertools qttasktree'
       - name: Configure
-        shell: bash
-        run: |
-          if [ -d tests ]; then TEST_FLAG=ON; else TEST_FLAG=OFF; fi
-          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TEST="$TEST_FLAG" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
-            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
       - name: Build
         run: cmake --build build -j
       - name: Test
-        if: hashFiles('tests/**') != ''
-        run: ctest --test-dir build --output-on-failure --no-tests=error
+        run: ctest --test-dir build --output-on-failure

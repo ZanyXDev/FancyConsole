@@ -1,0 +1,32 @@
+name: Doc Sync
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, specs]
+
+jobs:
+  check-doc-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check doc/ sync with specs
+        run: |
+          if ! git rev-parse --verify origin/specs >/dev/null 2>&1; then
+            echo "Ветка specs не найдена, пропуск проверки."
+            exit 0
+          fi
+
+          TMP="$(mktemp -d)"
+          git archive origin/specs doc | tar -x -C "$TMP"
+
+          if diff -rq doc "$TMP/doc" >/dev/null 2>&1; then
+            echo "OK: doc/ совпадает с specs."
+          else
+            echo "::warning::doc/ в этой ветке не совпадает с specs."
+            diff -rq doc "$TMP/doc" || true
+          fi
