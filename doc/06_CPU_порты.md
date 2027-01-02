@@ -71,7 +71,7 @@
 | `0x4000–0x7FFF` | ПЗУ №2: API + монитор, 16 КБ | R |
 | `0x8000–0x9FFF` | Окно ROM картриджа, 8 КБ, банки 0–15 | R |
 | `0xA000–0xBFFF` | Окно RAM консоли, 8 КБ, банки 0–15 | R/W |
-| `0xC000–0xCFFF` | Окно SRAM картриджа, 4 КБ, банки 0–3 | R/W |
+| `0xC000–0xCFFF` | Окно SRAM картриджа, 4 КБ, банки 0–31 | R/W |
 | `0xD000–0xDEFF` | Системная RAM (стек, BASIC, таблицы; `0xDE80–0xDEFF` — буфер USR, `0xD800–0xD97F` — спрайтовые слоты) | R/W |
 | `0xDF00–0xDFFF` | Preserved RAM 256 Б (зарезервировано, см. ADR-025) | R/W |
 | `0xE000–0xFFFF` | Второе окно RAM/ROM, 8 КБ, по выбору | R/W |
@@ -96,7 +96,7 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 | Latched | — | с защёлкой 16/32-бит |
 | Command | запись 1 запускает | — |
 
-#> Карта памяти и preserved RAM — по ADR-025; ввод и `KEMPSTON` — по ADR-024; служебные регистры — по ADR-023.
+> Карта памяти и preserved RAM — по ADR-025; ввод и `KEMPSTON` — по ADR-024; служебные регистры — по ADR-023; переменные размеры картриджа — по ADR-033.
 
 ## 4.2. Перечень портов
 
@@ -154,7 +154,7 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 |---|---:|---|---|
 | `KEMPSTON` | `0x1F` | Status | `STATE_LO & 0x1F` (Kempston: Right/Left/Down/Up/Fire=A, биты 5–7=0) — ADR-024 |
 | `INPUT_STATE_LO` | `0x30` | Status | STATE, младший байт (биты 0–3 Left независимы; 4–7 Right last-pressed-wins; раскладка ADR-024) |
-| `INPUT_STATE_HI` | `0x31` | Status | STATE, старший байт: bit0 START, bit1 SELECT, bit2 SAVE, bit3 LOAD, bits 4–7 = 0 (ADR-024; уточнить в `02_Описание_консоли.md`) |
+| `INPUT_STATE_HI` | `0x31` | Status | STATE, старший байт: bit0 START, bit1 SELECT, bit2 SAVE, bit3 LOAD, bits 4–7 = 0 (ADR-024) |
 | `INPUT_PRESS_LO` | `0x32` | Status | PRESS_MASK, младший байт |
 | `INPUT_PRESS_HI` | `0x33` | Status | PRESS_MASK, старший байт |
 | `INPUT_UP_LO` | `0x34` | Status | UP_MASK, младший байт |
@@ -204,7 +204,7 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 |---|---:|---|---|
 | `MAPPER_ROM` | `0x60` | Immediate | банк ROM картриджа (0–15) |
 | `MAPPER_RAM` | `0x61` | Immediate | банк RAM консоли (0–15) |
-| `MAPPER_SRAM` | `0x62` | Immediate | банк SRAM картриджа (0–3) |
+| `MAPPER_SRAM` | `0x62` | Immediate | банк SRAM картриджа (0–31; 8-бит, ADR-033) |
 | `MAPPER_WIN2` | `0x63` | Immediate | выбор окна `0xE000–0xFFFF` (0=RAM, 1=ROM) |
 
 #### Система
@@ -332,7 +332,7 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 | Тайминг | Z80-совместимый, фиксированный |
 | Детерминизм | обязателен |
 
-> Обновлено в соответствии с ADR-023 (регистры), ADR-024 (ввод), ADR-025 (boot/reset/preserved RAM).
+> Обновлено в соответствии с ADR-023 (регистры), ADR-024 (ввод), ADR-025 (boot/reset/preserved RAM), ADR-033 (переменные размеры картриджа).
 
 ## 10. Дополнения к другим документам
 
@@ -355,5 +355,10 @@ VRAM 64 КБ — отдельная шина, в адресное простра
 | #137 | P0 | `feature/e1-cpu-registers` | Регистры A/F/BC/DE/HL/SP/PC/IX/IY/AF' |
 | #138 | P0 | `feature/e1-io-ports` | Диспетчер I/O-портов, 5 классов |
 | #139 | P0 | `feature/e1-port-map` | Перечень портов, документирование |
-| #140 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт |
-| #141 | P1 | `test/e1-registers` | Unit: регистры, флаги |
+| #395 | P1 | `test/e1-io-ports` | Unit: все порты, неизвестный порт |
+| #396 | P1 | `test/e1-registers` | Unit: регистры, флаги |
+| #397 | P2 | `feature/e1-cpu-sysregs` | Поля I, R, IFF1, IFF2, IM в Registers |
+| #398 | P2 | `feature/e1-cpu-di-ei` | DI, EI, IM 0/1/2 (ADR-023) |
+| #399 | P2 | `feature/e1-cpu-ld-ir` | LD I,A, LD A,I, LD R,A, LD A,R (ADR-023) |
+| #400 | P2 | `feature/e1-cpu-retn-reti` | RETN, RETI (ADR-023) |
+| #401 | P3 | `test/e1-cpu-sysregs` | Unit: поля, флаги LD A,I/R, PV=IFF2, R на M1 |
